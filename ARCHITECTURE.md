@@ -2,13 +2,21 @@
 
 NoxShark is a new Rust project, designed as an offline-first packet-inspection application.
 
-```text
-PCAP file → bounded parser → packet model → dissectors → filters → desktop inspector
+```mermaid
+flowchart TB
+    File[Explicitly selected PCAP / PCAPNG] --> Reader[Reader and boundary validation]
+    Reader --> Model[Packet model]
+    Model --> Dissector[Built-in protocol dissectors]
+    Dissector --> Filter[Display / capture-filter parsing]
+    Dissector --> Analysis[Statistics · endpoints · conversations\nTCP reassembly · expert info]
+    Filter --> Surfaces[Desktop and CLI surfaces]
+    Analysis --> Surfaces
+    Surfaces --> Export[CSV · classic PCAP · selected bytes]
 ```
 
-`noxshark-core` has no third-party dependencies and no privileged behavior. It owns classic PCAP and little-endian PCAPNG file-format validation, protocol decoding, packet models, statistics, and filter evaluation. Its dissectors include bounded VLAN / QinQ link-layer unwrapping, TCP header metadata, DNS questions, HTTP headers, and TLS ClientHello SNI. Packet byte access is bounded, unsupported formats fail explicitly, and parsed captures never execute content.
+`noxshark-core` has no third-party dependencies and no privileged behavior. It owns classic PCAP and little-endian PCAPNG file-format validation, protocol decoding, packet models, statistics, and filter evaluation. Its dissectors include bounded VLAN / QinQ link-layer unwrapping, TCP header metadata, DNS questions and selected answer previews, HTTP headers, and TLS ClientHello SNI. Packet byte access is bounded, unsupported formats fail explicitly, and parsed captures never execute content.
 
-`noxshark-desktop` is a native `eframe` frontend. It calls the core parser on an explicitly user-selected file and presents packet rows plus a bounded hex preview. It has no live-capture implementation.
+`noxshark-desktop` is a native `eframe` frontend. It calls the core parser on an explicitly user-selected file and presents packets, endpoints, conversations, expert information, a bounded inspector, TCP stream viewing, and offline export. It has no live-capture implementation.
 
 ## Planned extension boundaries
 

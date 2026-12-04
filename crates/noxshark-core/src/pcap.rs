@@ -60,8 +60,42 @@ pub fn read_pcap(bytes: &[u8]) -> Result<Vec<Packet>, NoxSharkError> {
     Ok(packets)
 }
 
+/// Writes an Ethernet classic-PCAP file from already-decoded packet bytes.
+///
+/// The writer uses little-endian microsecond timestamps and preserves only the
+/// bounded bytes held by each `Packet`; it never reads from an interface.
+#[must_use]
+pub fn write_pcap(packets: &[Packet]) -> Vec<u8> {
+    let mut output = Vec::with_capacity(
+        24 + packets
+            .iter()
+            .map(|packet| packet.bytes.len() + 16)
+            .sum::<usize>(),
+    );
+    output.extend_from_slice(&[0xd4, 0xc3, 0xb2, 0xa1]);
+    output.extend_from_slice(&2_u16.to_le_bytes());
+    output.extend_from_slice(&4_u16.to_le_bytes());
+    output.extend_from_slice(&0_i32.to_le_bytes());
+    output.extend_from_slice(&0_u32.to_le_bytes());
+    output.extend_from_slice(&65_535_u32.to_le_bytes());
+    output.extend_from_slice(&1_u32.to_le_bytes());
+    for packet in packets {
+        let seconds = (packet.timestamp_micros / 1_000_000).min(u64::from(u32::MAX)) as u32;
+        let micros = (packet.timestamp_micros % 1_000_000) as u32;
+        let captured = packet.bytes.len().min(u32::MAX as usize) as u32;
+        output.extend_from_slice(&seconds.to_le_bytes());
+        output.extend_from_slice(&micros.to_le_bytes());
+        output.extend_from_slice(&captured.to_le_bytes());
+        output.extend_from_slice(&captured.to_le_bytes());
+        output.extend_from_slice(&packet.bytes[..captured as usize]);
+    }
+    output
+}
+
 #[cfg(test)]
 mod tests {
+    use crate::dissect::dissect;
+
     use super::*;
     #[test]
     fn rejects_truncated_pcapng() {
@@ -80,5 +114,15 @@ mod tests {
         bytes.extend_from_slice(&[0; 14]);
         let packets = read_pcap(&bytes).expect("valid nanosecond PCAP");
         assert_eq!(packets[0].timestamp_micros, 1_000_001);
+    }
+
+    #[test]
+    fn writes_a_round_trippable_pcap() {
+        let packet = dissect(1, 1_234_567, vec![0; 14]);
+        let written = write_pcap(&[packet]);
+        let reread = read_pcap(&written).expect("writer output is valid PCAP");
+        assert_eq!(reread.len(), 1);
+        assert_eq!(reread[0].timestamp_micros, 1_234_567);
+        assert_eq!(reread[0].bytes.len(), 14);
     }
 }

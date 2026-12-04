@@ -18,4 +18,3 @@ impl Display for NoxSharkError {
 }
 
 impl std::error::Error for NoxSharkError {}
-

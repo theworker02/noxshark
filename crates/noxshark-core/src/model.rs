@@ -52,6 +52,7 @@ pub struct DnsMetadata {
     pub query_type: Option<String>,
     pub answer_count: u16,
     pub response_code: String,
+    pub answer_summaries: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -101,4 +102,7 @@ pub struct Packet {
     pub dhcp: Option<DhcpMetadata>,
     pub http: Option<HttpMetadata>,
     pub tcp: Option<TcpMetadata>,
+    /// Optional PCAPNG Enhanced Packet Block comment supplied by the capture.
+    /// It is metadata only and is never interpreted as executable content.
+    pub capture_comment: Option<String>,
 }

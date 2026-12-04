@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Expanded PCAPNG compatibility with big-/little-endian sections, Enhanced Packet and Simple Packet blocks, and interface timestamp-resolution options.
+- Added bounded PCAPNG Enhanced Packet comment preservation and desktop inspector visibility.
+- Added bounded DNS answer previews and corrected expert diagnostics so ordinary successful DNS replies do not produce warnings.
+- Added port-aware directional and bidirectional conversation summaries plus observed TCP SYN-to-SYN/ACK timing.
+- Added local-only saved display filters and keyboard shortcuts for opening captures, focusing filters, and selecting frames.
+- Improved desktop filter feedback with a visible parse-error message and direct frame navigation.
+- Added sortable packet-list columns for number, timestamp, endpoints, protocol, and captured length.
+- Added parser-safety test guidance and refreshed the real desktop screenshot.
 - Added bounded 802.1Q and QinQ VLAN decapsulation.
 - Added TCP sequence number, acknowledgement number, flags, and payload-length metadata to the inspector.
 - Added composable display filters using `and`, `or`, and `not`.

@@ -8,9 +8,11 @@ Install the stable Rust toolchain, then run:
 
 ```powershell
 cargo fmt --all -- --check
-cargo test --workspace
-cargo build --workspace
+cargo test --workspace --exclude noxshark-capture-npcap
+cargo check --workspace
 ```
+
+See [docs/TESTING.md](docs/TESTING.md) for the Npcap SDK boundary and parser-fixture guidance.
 
 ## Contribution boundaries
 

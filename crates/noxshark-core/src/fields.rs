@@ -55,5 +55,11 @@ pub fn packet_fields(packet: &Packet) -> Vec<PacketField> {
             value: PacketFieldValue::Unsigned(u64::from(dns.answer_count)),
         });
     }
+    if let Some(comment) = &packet.capture_comment {
+        fields.push(PacketField {
+            name: "frame.comment",
+            value: PacketFieldValue::Text(comment.clone()),
+        });
+    }
     fields
 }

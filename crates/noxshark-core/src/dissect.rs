@@ -44,6 +44,7 @@ pub fn dissect(number: usize, timestamp_micros: u64, bytes: Vec<u8>) -> Packet {
                 dhcp,
                 http,
                 tcp,
+                capture_comment: None,
             };
         }
         match ether_type {
@@ -83,6 +84,7 @@ pub fn dissect(number: usize, timestamp_micros: u64, bytes: Vec<u8>) -> Packet {
         dhcp,
         http,
         tcp,
+        capture_comment: None,
     }
 }
 
@@ -460,6 +462,7 @@ fn parse_dns(data: &[u8]) -> Option<DnsMetadata> {
             query_type: None,
             answer_count,
             response_code,
+            answer_summaries: parse_dns_answers(data, 12, answer_count),
         });
     }
     let (name, offset) = parse_dns_name(data, 12, 0)?;
@@ -481,12 +484,68 @@ fn parse_dns(data: &[u8]) -> Option<DnsMetadata> {
         query_type,
         answer_count,
         response_code,
+        answer_summaries: parse_dns_answers(data, offset + 4, answer_count),
     })
+}
+
+fn parse_dns_answers(data: &[u8], mut offset: usize, answer_count: u16) -> Vec<String> {
+    let mut answers = Vec::new();
+    for _ in 0..usize::from(answer_count).min(16) {
+        let Some((name, after_name)) = parse_dns_name(data, offset, 0) else {
+            break;
+        };
+        let Some(header) = data.get(after_name..after_name + 10) else {
+            break;
+        };
+        let record_type = u16::from_be_bytes([header[0], header[1]]);
+        let data_length = usize::from(u16::from_be_bytes([header[8], header[9]]));
+        let data_start = after_name + 10;
+        let Some(record_data) = data.get(data_start..data_start + data_length) else {
+            break;
+        };
+        let value = match record_type {
+            1 if record_data.len() == 4 => format!(
+                "{}.{}.{}.{}",
+                record_data[0], record_data[1], record_data[2], record_data[3]
+            ),
+            28 if record_data.len() == 16 => {
+                let address: [u8; 16] = record_data.try_into().expect("length checked");
+                std::net::Ipv6Addr::from(address).to_string()
+            }
+            5 => parse_dns_name(data, data_start, 0)
+                .map(|(value, _)| value)
+                .unwrap_or_else(|| "<invalid CNAME>".into()),
+            15 if record_data.len() >= 3 => parse_dns_name(data, data_start + 2, 0)
+                .map(|(value, _)| value)
+                .unwrap_or_else(|| "<invalid MX>".into()),
+            16 => record_data
+                .first()
+                .and_then(|length| record_data.get(1..1 + usize::from(*length)))
+                .filter(|text| text.is_ascii())
+                .and_then(|text| std::str::from_utf8(text).ok())
+                .map_or_else(|| "<binary TXT>".into(), str::to_owned),
+            _ => format!("{} bytes", record_data.len()),
+        };
+        answers.push(format!("{name} {} {value}", dns_record_type(record_type)));
+        offset = data_start + data_length;
+    }
+    answers
+}
+
+fn dns_record_type(value: u16) -> &'static str {
+    match value {
+        1 => "A",
+        5 => "CNAME",
+        15 => "MX",
+        16 => "TXT",
+        28 => "AAAA",
+        _ => "OTHER",
+    }
 }
 
 fn dns_response_code(value: u8) -> &'static str {
     match value {
-        0 => "No error",
+        0 => "NoError",
         1 => "Format error",
         2 => "Server failure",
         3 => "NXDOMAIN",
@@ -599,6 +658,20 @@ mod tests {
         bytes[36..38].copy_from_slice(&53_u16.to_be_bytes());
         let packet = dissect(1, 0, bytes);
         assert_eq!(packet.summary.protocol, Protocol::Dns);
+    }
+
+    #[test]
+    fn decodes_bounded_dns_answer_preview() {
+        let mut dns = vec![0x12, 0x34, 0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0];
+        dns.extend_from_slice(&[7]);
+        dns.extend_from_slice(b"example");
+        dns.extend_from_slice(&[3]);
+        dns.extend_from_slice(b"com");
+        dns.extend_from_slice(&[0, 0, 1, 0, 1]);
+        dns.extend_from_slice(&[0xc0, 0x0c, 0, 1, 0, 1, 0, 0, 0, 30, 0, 4, 192, 0, 2, 5]);
+        let metadata = parse_dns(&dns).expect("valid DNS response");
+        assert_eq!(metadata.response_code, "NoError");
+        assert_eq!(metadata.answer_summaries, ["example.com A 192.0.2.5"]);
     }
 
     #[test]
