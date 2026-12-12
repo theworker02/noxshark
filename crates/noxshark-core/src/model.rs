@@ -71,12 +71,23 @@ pub struct HttpMetadata {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TcpOptions {
+    pub maximum_segment_size: Option<u16>,
+    pub window_scale: Option<u8>,
+    pub sack_permitted: bool,
+    pub timestamp: Option<(u32, u32)>,
+    pub unknown_option_count: u8,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TcpMetadata {
     pub sequence_number: u32,
     pub acknowledgement_number: u32,
     pub flags: Vec<&'static str>,
     pub payload_len: usize,
     pub payload: Vec<u8>,
+    pub window_size: u16,
+    pub options: TcpOptions,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

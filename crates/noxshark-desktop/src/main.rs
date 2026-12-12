@@ -1168,9 +1168,10 @@ impl eframe::App for NoxSharkApp {
                             }
                             if let Some(tcp) = &packet.tcp {
                                 ui.label(format!(
-                                    "TCP: seq {} · ack {} · flags {} · payload {} bytes",
+                                    "TCP: seq {} · ack {} · window {} · flags {} · payload {} bytes",
                                     tcp.sequence_number,
                                     tcp.acknowledgement_number,
+                                    tcp.window_size,
                                     if tcp.flags.is_empty() {
                                         "—".to_owned()
                                     } else {
@@ -1178,6 +1179,28 @@ impl eframe::App for NoxSharkApp {
                                     },
                                     tcp.payload_len,
                                 ));
+                                let mut tcp_options = Vec::new();
+                                if let Some(mss) = tcp.options.maximum_segment_size {
+                                    tcp_options.push(format!("MSS {mss}"));
+                                }
+                                if let Some(scale) = tcp.options.window_scale {
+                                    tcp_options.push(format!("window scale {scale}"));
+                                }
+                                if tcp.options.sack_permitted {
+                                    tcp_options.push("SACK permitted".into());
+                                }
+                                if let Some((value, echo)) = tcp.options.timestamp {
+                                    tcp_options.push(format!("TS {value}/{echo}"));
+                                }
+                                if tcp.options.unknown_option_count > 0 {
+                                    tcp_options.push(format!(
+                                        "{} unrecognized option(s)",
+                                        tcp.options.unknown_option_count
+                                    ));
+                                }
+                                if !tcp_options.is_empty() {
+                                    ui.small(format!("TCP options: {}", tcp_options.join(" · ")));
+                                }
                                 let streams = reassemble_tcp_streams(&self.packets);
                                 if let Some(stream) = streams
                                     .iter()

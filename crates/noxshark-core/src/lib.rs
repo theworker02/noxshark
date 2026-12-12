@@ -30,7 +30,7 @@ pub use expert::{ExpertInfo, ExpertSeverity, expert_info};
 pub use fields::{PacketField, PacketFieldValue, packet_fields};
 pub use model::{
     DhcpMetadata, DnsMetadata, HttpMetadata, Packet, PacketSummary, Protocol, TcpMetadata,
-    TlsMetadata,
+    TcpOptions, TlsMetadata,
 };
 pub use pcap::{read_pcap, write_pcap};
 pub use reassembly::{TcpStream, TcpStreamKey, reassemble_tcp_streams};

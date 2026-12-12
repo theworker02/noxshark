@@ -4,6 +4,7 @@
 
 - Expanded PCAPNG compatibility with big-/little-endian sections, Enhanced Packet and Simple Packet blocks, and interface timestamp-resolution options.
 - Added bounded PCAPNG Enhanced Packet comment preservation and desktop inspector visibility.
+- Added bounded TCP option inspection for MSS, window scaling, SACK permission, and timestamps.
 - Added bounded DNS answer previews and corrected expert diagnostics so ordinary successful DNS replies do not produce warnings.
 - Added port-aware directional and bidirectional conversation summaries plus observed TCP SYN-to-SYN/ACK timing.
 - Added local-only saved display filters and keyboard shortcuts for opening captures, focusing filters, and selecting frames.

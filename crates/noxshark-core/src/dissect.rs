@@ -1,6 +1,6 @@
 use crate::model::{
     DhcpMetadata, DnsMetadata, HttpMetadata, Packet, PacketSummary, Protocol, TcpMetadata,
-    TlsMetadata,
+    TcpOptions, TlsMetadata,
 };
 
 pub fn dissect(number: usize, timestamp_micros: u64, bytes: Vec<u8>) -> Packet {
@@ -250,6 +250,8 @@ fn dissect_tcp(
         flags: flags.clone(),
         payload_len: data.len() - header_len,
         payload: data[header_len..].to_vec(),
+        window_size: u16::from_be_bytes([data[14], data[15]]),
+        options: parse_tcp_options(&data[20..header_len]),
     });
     summary.info = if flags.is_empty() {
         format!("{src} → {dst}")
@@ -281,6 +283,52 @@ fn dissect_tcp(
         );
         *http = Some(metadata);
     }
+}
+
+fn parse_tcp_options(data: &[u8]) -> TcpOptions {
+    let mut options = TcpOptions {
+        maximum_segment_size: None,
+        window_scale: None,
+        sack_permitted: false,
+        timestamp: None,
+        unknown_option_count: 0,
+    };
+    let mut offset = 0;
+    while offset < data.len() {
+        match data[offset] {
+            0 => break,
+            1 => offset += 1,
+            kind => {
+                let Some(&length) = data.get(offset + 1) else {
+                    break;
+                };
+                let length = usize::from(length);
+                if length < 2 || offset + length > data.len() {
+                    break;
+                }
+                let value = &data[offset + 2..offset + length];
+                match (kind, value) {
+                    (2, [high, low]) => {
+                        options.maximum_segment_size = Some(u16::from_be_bytes([*high, *low]));
+                    }
+                    (3, [scale]) => options.window_scale = Some(*scale),
+                    (4, []) => options.sack_permitted = true,
+                    (8, [a, b, c, d, e, f, g, h]) => {
+                        options.timestamp = Some((
+                            u32::from_be_bytes([*a, *b, *c, *d]),
+                            u32::from_be_bytes([*e, *f, *g, *h]),
+                        ));
+                    }
+                    _ => {
+                        options.unknown_option_count =
+                            options.unknown_option_count.saturating_add(1)
+                    }
+                }
+                offset += length;
+            }
+        }
+    }
+    options
 }
 
 fn tcp_flags(value: u8) -> Vec<&'static str> {
@@ -728,6 +776,28 @@ mod tests {
             packet.http.and_then(|metadata| metadata.host),
             Some("api.example.test".into())
         );
+    }
+
+    #[test]
+    fn dissects_common_tcp_options() {
+        let mut bytes = vec![0; 14 + 20 + 40];
+        bytes[12..14].copy_from_slice(&0x0800_u16.to_be_bytes());
+        bytes[14] = 0x45;
+        bytes[23] = 6;
+        bytes[34..36].copy_from_slice(&12345_u16.to_be_bytes());
+        bytes[36..38].copy_from_slice(&443_u16.to_be_bytes());
+        bytes[46] = 0xa0;
+        bytes[47] = 0x02;
+        bytes[48..50].copy_from_slice(&32_768_u16.to_be_bytes());
+        bytes[54..74].copy_from_slice(&[
+            2, 4, 0x05, 0xb4, 3, 3, 7, 4, 2, 8, 10, 0, 0, 0, 1, 0, 0, 0, 2, 1,
+        ]);
+        let tcp = dissect(1, 0, bytes).tcp.expect("TCP metadata");
+        assert_eq!(tcp.window_size, 32_768);
+        assert_eq!(tcp.options.maximum_segment_size, Some(1460));
+        assert_eq!(tcp.options.window_scale, Some(7));
+        assert!(tcp.options.sack_permitted);
+        assert_eq!(tcp.options.timestamp, Some((1, 2)));
     }
 
     #[test]
