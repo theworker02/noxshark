@@ -35,6 +35,18 @@ pub fn packet_fields(packet: &Packet) -> Vec<PacketField> {
             value: PacketFieldValue::Text(packet.summary.destination.clone()),
         },
     ];
+    if let Some(name) = &packet.summary.source_name {
+        fields.push(PacketField {
+            name: "ip.src_name",
+            value: PacketFieldValue::Text(name.clone()),
+        });
+    }
+    if let Some(name) = &packet.summary.destination_name {
+        fields.push(PacketField {
+            name: "ip.dst_name",
+            value: PacketFieldValue::Text(name.clone()),
+        });
+    }
     if let Some(tcp) = &packet.tcp {
         fields.push(PacketField {
             name: "tcp.seq",

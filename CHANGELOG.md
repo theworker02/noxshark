@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added bounded PCAPNG Name Resolution Block support, preserving capture-provided IPv4/IPv6 endpoint labels in the packet table and inspector without live lookup.
 - Expanded PCAPNG compatibility with big-/little-endian sections, Enhanced Packet and Simple Packet blocks, and interface timestamp-resolution options.
 - Added bounded PCAPNG Enhanced Packet comment preservation and desktop inspector visibility.
 - Added bounded TCP option inspection for MSS, window scaling, SACK permission, and timestamps.

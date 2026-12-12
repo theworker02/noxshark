@@ -4,7 +4,7 @@ This matrix separates implemented, test-backed behavior from planned compatibili
 
 | Capability | Current status | Notes |
 | --- | --- | --- |
-| Open captures | Implemented subset | Ethernet classic PCAP plus big-/little-endian PCAPNG with Interface Description, Enhanced Packet, and Simple Packet blocks. Parsing is bounded and offline. |
+| Open captures | Implemented subset | Ethernet classic PCAP plus big-/little-endian PCAPNG with Interface Description, Enhanced Packet comments, Simple Packet, and Name Resolution endpoint labels. Parsing is bounded and offline. |
 | Packet dissection | Implemented subset | Ethernet, VLAN/QinQ, ARP, IPv4/IPv6, ICMP, TCP/UDP, DNS with bounded A/AAAA/CNAME/MX/TXT previews, DHCPv4, HTTP/1, and TLS metadata. |
 | Display filters | Implemented subset | Protocols, addresses, ports, text, boolean grouping, parentheses, focused numeric fields, and explicitly saved local presets. |
 | Protocol tree | Implemented subset | The inspector groups typed Frame, Network, Transport, DNS, and decoded-layer fields. Broader protocol-field coverage is planned. |

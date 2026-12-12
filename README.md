@@ -43,7 +43,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for module responsibilities and [FEATURES
 | Area | Implemented today |
 | --- | --- |
 | Desktop | Native Rust GUI with keyboard-first open/filter/frame navigation, sortable packet columns, quick protocol filters, filter-aware endpoint and conversation views, an expandable typed protocol tree, and a copyable packet hex preview |
-| Capture files | Bounded parsing for classic Ethernet PCAP and big-/little-endian PCAPNG sections, including Interface Description, Enhanced Packet and comments, Simple Packet, and per-interface timestamp-resolution options |
+| Capture files | Bounded parsing for classic Ethernet PCAP and big-/little-endian PCAPNG sections, including Interface Description, Enhanced Packet comments, Simple Packet, Name Resolution endpoint labels, and per-interface timestamp-resolution options |
 | Protocols | Ethernet with 802.1Q / QinQ VLAN tags, ARP, IPv4, IPv6, ICMP, TCP, UDP, DNS with bounded answer previews, DHCPv4, HTTP/1, and TLS records |
 | Inspection | TCP sequence / acknowledgement numbers, window size, flags, bounded common options, and payload lengths; DNS response status and answers; DHCP message / hostname metadata; HTTP headers; TLS record and ClientHello SNI metadata; marked packets, relative timestamps, protocol cues, and details / hex inspector tabs |
 | Streams | Bounded, direction-specific offline TCP payload reconstruction with retransmission de-duplication and gap reporting, plus a desktop Follow TCP Stream dialog with copyable hex and UTF-8-safe payload preview |

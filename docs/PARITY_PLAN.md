@@ -4,7 +4,7 @@ NoxShark's objective is a clean-room Rust implementation of the major capabiliti
 
 | System | Current Rust status | Next implementation boundary |
 | --- | --- | --- |
-| Offline capture readers | Classic PCAP; big-/little-endian PCAPNG sections; Interface Description, Enhanced Packet blocks with bounded comments, and Simple Packet blocks; microsecond/nanosecond timestamps; PCAPNG interface timestamp options | PCAPNG name-resolution blocks and additional link types |
+| Offline capture readers | Classic PCAP; big-/little-endian PCAPNG sections; Interface Description, Enhanced Packet blocks with bounded comments, Simple Packet blocks, and capture-provided Name Resolution endpoint labels; microsecond/nanosecond timestamps; PCAPNG interface timestamp options | Additional PCAPNG blocks, link types, and interoperability fixtures |
 | Dissection | Ethernet, VLAN/QinQ, ARP, IPv4/IPv6, ICMP, TCP/UDP, DNS, DHCPv4, HTTP/1, TLS metadata | Modular protocol registry, IPv4 options, deeper IPv6 options, DNS answers, TLS certificate metadata |
 | Display filtering | Protocol, address, port, text, bare protocol terms, boolean grouping, numeric comparison for a focused frame/TCP/DNS field set, and explicit local saved filters | Ranges and richer parser diagnostics |
 | Capture filtering | Validated offline filter grammar | Permissioned native adapter that compiles only approved filters for Npcap/libpcap |

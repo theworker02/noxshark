@@ -94,6 +94,10 @@ pub struct TcpMetadata {
 pub struct PacketSummary {
     pub source: String,
     pub destination: String,
+    /// Optional endpoint labels supplied by a PCAPNG Name Resolution Block.
+    /// Addresses remain canonical so analysis and filters stay deterministic.
+    pub source_name: Option<String>,
+    pub destination_name: Option<String>,
     pub source_port: Option<u16>,
     pub destination_port: Option<u16>,
     pub protocol: Protocol,

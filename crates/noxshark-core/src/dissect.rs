@@ -8,6 +8,8 @@ pub fn dissect(number: usize, timestamp_micros: u64, bytes: Vec<u8>) -> Packet {
     let mut summary = PacketSummary {
         source: "—".into(),
         destination: "—".into(),
+        source_name: None,
+        destination_name: None,
         source_port: None,
         destination_port: None,
         protocol: Protocol::Unknown,

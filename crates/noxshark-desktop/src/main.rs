@@ -101,6 +101,10 @@ fn protocol_color(packet: &Packet) -> Color32 {
     }
 }
 
+fn packet_endpoint_label(address: &str, name: Option<&str>) -> String {
+    name.map_or_else(|| address.to_owned(), |name| format!("{name} ({address})"))
+}
+
 fn field_value(value: &PacketFieldValue) -> String {
     match value {
         PacketFieldValue::Text(value) => value.clone(),
@@ -1013,8 +1017,14 @@ impl eframe::App for NoxSharkApp {
                                         requested_selection = Some(packet.number);
                                     }
                                     ui.monospace(self.packet_time(packet));
-                                    ui.label(&packet.summary.source);
-                                    ui.label(&packet.summary.destination);
+                                    ui.label(packet_endpoint_label(
+                                        &packet.summary.source,
+                                        packet.summary.source_name.as_deref(),
+                                    ));
+                                    ui.label(packet_endpoint_label(
+                                        &packet.summary.destination,
+                                        packet.summary.destination_name.as_deref(),
+                                    ));
                                     ui.label(
                                         RichText::new(packet.summary.protocol.label())
                                             .color(protocol_color(packet))

@@ -6,7 +6,7 @@ NoxShark is compared against the practical workflow categories of Wireshark so t
 
 | Analyst workflow | NoxShark today | Deliberate boundary / next step |
 | --- | --- | --- |
-| Open a saved capture | Explicit local file selection for classic PCAP and a bounded PCAPNG subset | More PCAPNG blocks, link types, and interoperability fixtures |
+| Open a saved capture | Explicit local file selection for classic PCAP and a bounded PCAPNG subset, including capture-provided endpoint labels | More PCAPNG blocks, link types, and interoperability fixtures |
 | Find a packet | Sortable packet list with source, destination, protocol, length, relative time, mark state, direct frame navigation, and `Ctrl+G` | Column customization and byte-range selection |
 | Narrow the result | Display-filter parser, quick protocol filters, local saved presets, inline syntax feedback, and `Ctrl+F` | Field completion, richer diagnostics, ranges, and filter macros |
 | Inspect decoded data | Typed protocol tree, packet details, bounded hex view, DNS/DHCP/HTTP/TLS metadata | More dissectors and protocol-field coverage |
